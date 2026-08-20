@@ -23,6 +23,14 @@ class ParticipantController extends Controller
             'availability.*.end_time' => ['required', 'date_format:H:i'],
         ]);
 
+        foreach ($validated['availability'] as $slot) {
+            if ($slot['start_time'] >= $slot['end_time']) {
+                return response()->json([
+                    'message' => 'End time must be later than start time.',
+                ], 422);
+            }
+        }
+
         $event = Event::where('public_id', $publicId)->firstOrFail();
 
         $participant = DB::transaction(function () use ($event, $validated) {

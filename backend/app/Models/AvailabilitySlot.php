@@ -8,6 +8,7 @@ class AvailabilitySlot extends Model
 {
     protected $fillable = [
         'participant_id',
+        'event_date_id',
         'start_time',
         'end_time',
     ];
@@ -15,5 +16,10 @@ class AvailabilitySlot extends Model
     public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class);
+    }
+
+    public function eventDate(): BelongsTo
+    {
+        return $this->belongsTo(EventDate::class);
     }
 }

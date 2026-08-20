@@ -20,7 +20,7 @@ class Participant extends Model
 
     public function event(): BelongsTo
     {
-        return $this->belongTo(Event::class);
+        return $this->belongsTo(Event::class);
     }
 
     public function availabilitySlots(): HasMany

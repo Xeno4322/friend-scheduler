@@ -27,4 +27,9 @@ class Event extends Model
     {
         return $this->hasMany(Participant::class);
     }
+
+    public function eventDates(): HasMany
+    {
+        return $this->hasMany(EventDate::class);
+    }
 }
