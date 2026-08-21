@@ -1,5 +1,5 @@
 import type{
-    EventResponses,
+    EventResponse,
     JoinEventResponse,
 } from '../types/scheduler';
 
@@ -7,7 +7,7 @@ const API_URL = 'http://127.0.0.1:8000/api';
 
 export async function getEvent(
     publicId: string
-): Promise<EventResponses> {
+): Promise<EventResponse> {
     const response = await fetch(`${API_URL}/events/${publicId}`);
 
     if (!response.ok) {
@@ -18,8 +18,9 @@ export async function getEvent(
 }
 
 export interface AvailabilitySlot {
-    start_time: string,
-    end_time: string,
+    event_date_id: number;
+    start_time: string;
+    end_time: string;
 }
 
 export interface JoinEventData {

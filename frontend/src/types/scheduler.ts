@@ -1,10 +1,20 @@
+export interface EventDate {
+    id: number;
+    event_id: number;
+    date: string;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface AvailabilitySlot {
     id: number;
     participant_id: number;
+    event_date_id: number;
     start_time: string,
     end_time: string,
     created_at: string;
     updated_at: string;
+    event_date?: EventDate;
 }
 
 export interface Participant {
@@ -24,10 +34,11 @@ export interface Event {
     creator_name: string;
     created_at: string;
     updated_at: string;
+    event_dates: EventDate[];
     participants: Participant[];
 }
 
-export interface EventResponses {
+export interface EventResponse {
     event: Event;
 }
 

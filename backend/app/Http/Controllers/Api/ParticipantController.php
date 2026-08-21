@@ -19,6 +19,7 @@ class ParticipantController extends Controller
             'name' => ['required', 'string', 'max:255'],
 
             'availability' => ['required', 'array', 'min:1'],
+            'availability.*.event_date_id' => ['required', 'integer'],
             'availability.*.start_time' => ['required', 'date_format:H:i'],
             'availability.*.end_time' => ['required', 'date_format:H:i'],
         ]);
@@ -33,6 +34,18 @@ class ParticipantController extends Controller
 
         $event = Event::where('public_id', $publicId)->firstOrFail();
 
+        $eventDateIds = $event->eventDates()
+            ->pluck('id')
+            ->toArray();
+
+        foreach ($validated['availability'] as $slot) {
+            if (!in_array($slot['event_date_id'], $eventDateIds, true)) {
+                return response()->json([
+                    'message' => 'Invalid event date.',
+                ], 422);
+            }
+        }
+
         $participant = DB::transaction(function () use ($event, $validated) {
 
             $participant = $event->participants()->create([
@@ -42,6 +55,7 @@ class ParticipantController extends Controller
 
             foreach ($validated['availability'] as $slot){
                 $participant->availabilitySlots()->create([
+                    'event_date_id' => $slot['event_date_id'],
                     'start_time' => $slot['start_time'],
                     'end_time' => $slot['end_time'],
                 ]);
@@ -50,7 +64,7 @@ class ParticipantController extends Controller
             return $participant;
         });
 
-        $participant->load('availabilitySlots');
+        $participant->load('availabilitySlots.eventDate');
 
         return response()->json([
             'message' => 'Joined event successfully.',
@@ -68,11 +82,32 @@ class ParticipantController extends Controller
             'participant_token' => ['required', 'string'],
 
             'availability' => ['required', 'array', 'min:1'],
+            'availability.*.event_date_id' => ['required', 'integer'],
             'availability.*.start_time' => ['required', 'date_format:H:i'],
             'availability.*.end_time' => ['required', 'date_format:H:i'],
         ]);
 
+        foreach ($validated['availability'] as $slot) {
+            if ($slot['start_time'] >= $slot['end_time']) {
+                return response()->json([
+                    'message' => 'End time must be later than start time.',
+                ], 422);
+            }
+        }
+
         $participantModel = Participant::findOrFail($participant);
+
+        $eventDateIds = $participantModel->event->eventDates()
+            ->pluck('id')
+            ->toArray();
+        
+        foreach ($validated['availability'] as $slot) {
+            if(!in_array($slot['event_date_id'], $eventDateIds, true)) {
+                return response()->json([
+                    'message' => 'Invalid event date.',
+                ], 422);
+            }
+        }
 
         if (
             !hash_equals(
@@ -91,13 +126,14 @@ class ParticipantController extends Controller
 
             foreach ($validated['availability'] as $slot) {
                 $participantModel->availabilitySlots()->create([
+                    'event_date_id' => $slot['event_date_id'],
                     'start_time' => $slot['start_time'],
                     'end_time' => $slot['end_time'],
                 ]);
             }
         });
 
-        $participantModel->load('availabilitySlots');
+        $participantModel->load('availabilitySlots.eventDate');
 
         return response()->json([
             'message' => 'Availability updated successfully',

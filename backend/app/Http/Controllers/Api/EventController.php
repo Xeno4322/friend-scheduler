@@ -33,6 +33,10 @@ class EventController extends Controller
                 'creator_token' => Str::random(64),
             ]);
 
+            $eventDate = $event->eventDates()->create([
+                'date' => $validated['date'],
+            ]);
+
             $participant = $event->participants()->create([
                 'name' => $validated['creator_name'],
                 'participant_token' => Str::random(64),
@@ -40,6 +44,7 @@ class EventController extends Controller
 
             foreach ($validated['availability'] as $slot){
                 $participant->availabilitySlots()->create([
+                    'event_date_id' => $eventDate->id,
                     'start_time' => $slot['start_time'],
                     'end_time' => $slot['end_time'],
                 ]);
@@ -48,7 +53,10 @@ class EventController extends Controller
             return $event;
         });
         
-        $event->load('participants.availabilitySlots');
+        $event->load([
+            'eventDates',
+            'participants.availabilitySlots.eventDate',
+            ]);
         
         return response()->json([
             'message' => 'Event created successfully.',
@@ -59,7 +67,10 @@ class EventController extends Controller
     public function show(string $publicId): JsonResponse
     {
         $event = Event::where('public_id', $publicId)
-            ->with('participants.availabilitySlots')
+            ->with([
+                'eventDates',
+                'participants.availabilitySlots.eventDate',
+                ])
             ->firstOrFail();
         
         return response()->json([

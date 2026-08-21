@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { updateAvailability  } from '../api/schedulerApi';
+import type { EventDate } from '../types/scheduler';
 
 interface AvailabilitySlot {
+    event_date_id: number;
     start_time: string;
     end_time: string;
 }
@@ -9,6 +11,7 @@ interface AvailabilitySlot {
 interface EditAvailabilityFormProps {
     participantId: number;
     participantToken: string;
+    eventDates: EventDate[];
     initialAvailability: AvailabilitySlot[];
     onUpdated: () => void;
     onCancel: () => void;
@@ -17,12 +20,14 @@ interface EditAvailabilityFormProps {
 function EditAvailabilityForm({
     participantId,
     participantToken,
+    eventDates,
     initialAvailability,
     onUpdated,
     onCancel,
 }: EditAvailabilityFormProps) {
     const [availability, setAvailability] = useState<AvailabilitySlot[]>(
         initialAvailability.map((slot) => ({
+            event_date_id: slot.event_date_id,
             start_time: slot.start_time.slice(0, 5),
             end_time: slot.end_time.slice(0, 5),
         })),
@@ -30,6 +35,35 @@ function EditAvailabilityForm({
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    function isDateSelected(eventDateId: number) {
+        return availability.some(
+            (slot) => slot.event_date_id === eventDateId,
+        );
+    }
+
+    function toggleDate(eventDateId: number) {
+        const selected = isDateSelected(eventDateId);
+
+        if (selected) {
+            setAvailability((current) =>
+                current.filter(
+                    (slot) => slot.event_date_id !== eventDateId,
+                ),
+            );
+
+            return;
+        }
+
+        setAvailability((current) => [
+            ...current,
+            {
+                event_date_id: eventDateId,
+                start_time: '',
+                end_time: '',
+            },
+        ]);
+    }
 
     function updateSlot(
         index: number,
@@ -48,10 +82,11 @@ function EditAvailabilityForm({
         );
     }
 
-    function addAvailability(){
+    function addAvailability(eventDateId: number){
         setAvailability((current) => [
             ...current,
             {
+                event_date_id: eventDateId,
                 start_time: '',
                 end_time: '',
             },
@@ -64,12 +99,29 @@ function EditAvailabilityForm({
         );
     }
 
+    function getSlotsForDate(eventDateId: number) {
+        return availability
+            .map((slot, index) => ({
+                slot,
+                index,
+            }))
+            .filter(
+                ({ slot }) =>
+                    slot.event_date_id === eventDateId,
+            );
+    }
+
     async function handleSubmit(
         event: React.SubmitEvent<HTMLFormElement>,
     ) {
         event.preventDefault();
 
         setError(null);
+
+        if (availability.length === 0) {
+            setError('Please select at least one date.');
+            return;
+        }
 
         const hasEmptySlot = availability.some(
             (slot) => !slot.start_time || !slot.end_time,
@@ -111,59 +163,113 @@ function EditAvailabilityForm({
             <h2>Edit My Availability</h2>
 
             <form onSubmit={handleSubmit}>
-                <h3>Availability times</h3>
+                <h3>Which dates are you available?</h3>
 
-                {availability.map((slot, index) => (
-                    <div key={index}>
-                        <input
-                            type="time"
-                            value={slot.start_time}
-                            onChange={(event) =>
-                                updateSlot(
-                                    index,
-                                    'start_time',
-                                    event.target.value,
-                                )
-                            }
-                        />
+                {eventDates.map((eventDate) => (
+                    <div key={eventDate.id}>
+                        <label>
+                            <input
+                                type="checkbox"
+                                checked={isDateSelected(eventDate.id)}
+                                onChange={() => toggleDate(eventDate.id)}
+                            />
 
-                        <span> - </span>
+                            {' '}
 
-                        <input
-                            type="time"
-                            value={slot.end_time}
-                            onChange={(event) =>
-                                updateSlot(
-                                    index,
-                                    'end_time',
-                                    event.target.value,
-                                )
-                            }
-                        />
-
-                        {availability.length > 1 &&(
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    removeAvailability(index)
-                                }
-                            >
-                                Remove
-                            </button>
-                        )}
+                            {new Date(
+                                eventDate.date,
+                            ).toLocaleDateString(
+                                undefined,
+                                {
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                },
+                            )}
+                        </label>
                     </div>
                 ))}
 
-                <button
-                    type="button"
-                    onClick={addAvailability}
-                >
-                    + Add another time
-                </button>
+                {eventDates.map((eventDate) => {
+                    const slots = getSlotsForDate(eventDate.id);
 
-                {error && (
-                    <p>{error}</p>
-                )}
+                    if (slots.length === 0) {
+                        return null;
+                    }
+
+                    return (
+                        <div key={eventDate.id}>
+                            <h3>
+                                {new Date(
+                                    eventDate.date,
+                                ).toLocaleDateString(
+                                    undefined,
+                                    {
+                                        weekday: 'long',
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric',
+                                    },
+                                )}
+                            </h3>
+
+                            <h4>Availability times</h4>
+
+                            {slots.map(({ slot, index }) => (
+                                <div key={index}>
+                                    <input
+                                        type="time"
+                                        value={slot.start_time}
+                                        onChange={(event) =>
+                                            updateSlot(
+                                                index,
+                                                'start_time',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+
+                                    <span> - </span>
+
+                                    <input
+                                        type="time"
+                                        value={slot.end_time}
+                                        onChange={(event) =>
+                                            updateSlot(
+                                                index,
+                                                'end_time',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+
+                                    {slots.length > 1 &&(
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                removeAvailability(index)
+                                            }
+                                        >
+                                            Remove
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    addAvailability(eventDate.id)
+                                }
+                            >
+                                + Add another time
+                            </button>
+                        </div>
+                    );
+                })}
+                        
+                {error && <p>{error}</p>}
 
                 <div>
                     <button
