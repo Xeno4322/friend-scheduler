@@ -1,9 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
-import { getEvent } from './api/schedulerApi';
+import {
+  Routes,
+  Route,
+  Navigate,
+  useParams,
+  useNavigate,
+} from 'react-router-dom';
+import {
+  getEvent,
+  getEvents,
+} from './api/schedulerApi';
 import type { Event } from './types/scheduler';
 import JoinEventForm from './components/JoinEventForm';
 import EditAvailabilityForm from './components/EditAvailabilityForm';
+import CreateEventForm from './components/CreateEventForm';
+
+function CreateEventPage() {
+  return (
+    <div>
+      <h1>Create Event</h1>
+
+      <CreateEventForm />
+    </div>
+  );
+}
 
 function EventPage() {
   const { publicId } = useParams<{ publicId: string }>();
@@ -338,6 +358,28 @@ function EventPage() {
 }
 
 function HomePage() {
+  const navigate = useNavigate();
+
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadEvents() {
+      try {
+        const data = await getEvents();
+        setEvents(data.events);
+      } catch (err) {
+        console.error(err);
+        setError('Could not load events.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadEvents();
+  }, []);
+
   return (
     <main className="page">
       <div className="home-container">
@@ -353,7 +395,7 @@ function HomePage() {
           <button
             type="button"
             className="primary-button"
-            disabled
+            onClick={() => navigate('/create')}
           >
             Create an Event
           </button>
@@ -367,9 +409,56 @@ function HomePage() {
           </button>
         </div>
 
+        <section>
+          <h2>Events</h2>
+
+          {loading && <p>Loading events...</p>}
+
+          {error && <p>{error}</p>}
+
+          {!loading && !error && events.length === 0 && (
+            <p>No events yet.</p>
+          )}
+
+          {!loading && !error && events.length > 0 && (
+            <div>
+              {events.map((event) => (
+                <article key={event.id}>
+                  <h3>{event.name}</h3>
+
+                  <p>
+                    📅{' '}
+                    {new Date(event.date).toLocaleDateString(
+                      undefined,
+                      {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      },
+                    )}
+                  </p>
+
+                  <p>
+                    👤 Created by {event.creator_name}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/event/${event.public_id}`)
+                    }
+                  >
+                    View Event
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         <p className="coming-soon">
-          Event creation and joining from the homepage
-          are coming soon.
+          Joining an event from the homepage is coming soon.
         </p>
       </div>
     </main>
@@ -379,9 +468,11 @@ function HomePage() {
 function App() {
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
+
       <Route
-        path="/"
-        element={<HomePage />}
+        path="/create"
+        element={<CreateEventPage />}
       />
 
       <Route

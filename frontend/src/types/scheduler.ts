@@ -42,6 +42,10 @@ export interface EventResponse {
     event: Event;
 }
 
+export interface EventsResponse {
+    events: Event[];
+}
+
 export interface JoinEventResponse {
     message: string;
     participant: Participant;
