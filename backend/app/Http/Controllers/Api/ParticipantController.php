@@ -53,7 +53,7 @@ class ParticipantController extends Controller
                 'participant_token' => Str::random(64),
             ]);
 
-            foreach ($validated['availability'] as $slot){
+            foreach ($validated['availability'] as $slot) {
                 $participant->availabilitySlots()->create([
                     'event_date_id' => $slot['event_date_id'],
                     'start_time' => $slot['start_time'],
@@ -102,7 +102,7 @@ class ParticipantController extends Controller
             ->toArray();
         
         foreach ($validated['availability'] as $slot) {
-            if(!in_array($slot['event_date_id'], $eventDateIds, true)) {
+            if (!in_array($slot['event_date_id'], $eventDateIds, true)) {
                 return response()->json([
                     'message' => 'Invalid event date.',
                 ], 422);
@@ -120,7 +120,7 @@ class ParticipantController extends Controller
             ], 403);
         }
 
-        DB::transaction(function () use ( $participantModel, $validated) {
+        DB::transaction(function () use ($participantModel, $validated) {
 
             $participantModel->availabilitySlots()->delete();
 

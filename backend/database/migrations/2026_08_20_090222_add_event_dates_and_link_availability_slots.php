@@ -43,12 +43,6 @@ return new class extends Migration
             ]);
         });
 
-        /*
-         * 3. Add event_date_id to availability_slots.
-         * 
-         * It is temporarily nullable because existing
-         * availability slots don't have an event date yet.
-         */
         Schema::table('availability_slots', function (Blueprint $table) {
             $table->foreignId('event_date_id')
                 ->nullable()

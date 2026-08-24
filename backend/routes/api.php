@@ -9,6 +9,16 @@ Route::get('/events/{publicId}', [EventController::class, 'show']);
 Route::post('/events', [EventController::class, 'store']);
 
 Route::post(
+    '/events/{publicId}/finalize',
+    [EventController::class, 'finalize']
+);
+
+Route::post(
+    '/events/{publicId}/unfinalize',
+    [EventController::class, 'unfinalize']
+);
+
+Route::post(
     '/events/{publicId}/participants',
     [ParticipantController::class, 'store']
 );
