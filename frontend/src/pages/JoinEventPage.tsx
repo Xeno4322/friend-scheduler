@@ -28,7 +28,9 @@ function JoinEventPage() {
 
         <h1>Join an Event</h1>
 
-        <p>Enter the event code shared with you.</p>
+        <p>
+          Enter the event code shared with you to find the event.
+        </p>
 
         <form onSubmit={handleSubmit}>
           <div>

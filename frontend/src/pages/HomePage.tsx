@@ -102,6 +102,7 @@ function HomePage() {
 
                     <button
                       type="button"
+                      className="event-view-button"
                       onClick={() => navigate(`/event/${event.public_id}`)}
                     >
                       View Event

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import {
     finalizeEvent,
@@ -20,6 +20,8 @@ import { formatEventDate } from '../utils/date';
 import { getEventTemporalStatus } from '../utils/eventStatus';
 
 function EventPage() {
+    const navigate = useNavigate();
+
     const { publicId } = useParams<{
         publicId: string;
     }>();
@@ -279,10 +281,13 @@ function EventPage() {
                     onShare={handleShare}
                 />
 
-                <ParticipantList
-                    event={event}
-                    myParticipantId={myParticipantId}
-                />
+                <button
+                    type="button"
+                    className="secondary-button event-home-button"
+                    onClick={() => navigate('/')}
+                >
+                    Back to Home
+                </button>
 
                 {event.status === 'planning' && (
                     <AvailabilitySummary
@@ -337,25 +342,28 @@ function EventPage() {
                                     5,
                                 )}
                             </p>
+
+                            {creatorToken &&
+                                temporalStatus === 'upcoming' && (
+                                    <button
+                                        type="button"
+                                        className="secondary-button"
+                                        onClick={
+                                            handleUnfinalize
+                                        }
+                                    >
+                                        Unfinalize Event
+                                    </button>
+                                )}
                         </section>
                     )}
 
-                <section className="action-section">
-                    {creatorToken &&
-                        temporalStatus === 'upcoming' && (
-                            <div className="creator-actions">
-                                <button
-                                    type="button"
-                                    className="secondary-button"
-                                    onClick={
-                                        handleUnfinalize
-                                    }
-                                >
-                                    Unfinalize Event
-                                </button>
-                            </div>
-                        )}
+                <ParticipantList
+                    event={event}
+                    myParticipantId={myParticipantId}
+                />
 
+                <section className="action-section">
                     {event.status === 'finalized' ? (
                         <div className="participating-card">
                             <div>

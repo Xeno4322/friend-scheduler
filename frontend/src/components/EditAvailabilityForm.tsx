@@ -167,27 +167,36 @@ function EditAvailabilityForm({
   }
 
   return (
-    <section>
+    <section className="edit-section">
       <h2>Edit My Availability</h2>
+      <p className="edit-description">
+        Update the dates and times when you are available.
+      </p>
 
-      <form onSubmit={handleSubmit}>
-        <h3>Which dates are you available?</h3>
-
-        {eventDates.map((eventDate) => (
-          <div key={eventDate.id}>
-            <label>
-              <input
-                type="checkbox"
-                checked={isDateSelected(eventDate.id)}
-                onChange={() => toggleDate(eventDate.id)}
-              />
-
-              {' '}
-
-              {formatEventDate(eventDate.date)}
-            </label>
+      <form className="edit-form" onSubmit={handleSubmit}>
+        <div className="edit-date-section">
+          <div className="edit-form-heading">
+            <h3>Available dates</h3>
+            <span>Select one or more</span>
           </div>
-        ))}
+
+          <div className="edit-date-options">
+            {eventDates.map((eventDate) => (
+              <button
+                type="button"
+                className={`edit-date-option ${
+                  isDateSelected(eventDate.id)
+                    ? 'selected'
+                    : ''
+                }`}
+                key={eventDate.id}
+                onClick={() => toggleDate(eventDate.id)}
+              >
+                <span>{formatEventDate(eventDate.date)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         {eventDates.map((eventDate) => {
           const slots = getSlotsForDate(eventDate.id);
@@ -197,14 +206,20 @@ function EditAvailabilityForm({
           }
 
           return (
-            <div key={eventDate.id}>
-              <h3>{formatEventDate(eventDate.date)}</h3>
+            <div
+              className="availability-editor"
+              key={eventDate.id}
+            >
+              <div className="availability-editor-header">
+                <h3>{formatEventDate(eventDate.date)}</h3>
+              </div>
 
               <h4>Availability times</h4>
 
               {slots.map(({ slot, index }) => (
-                <div key={index}>
+                <div className="time-slot-row" key={index}>
                   <input
+                    className="time-input"
                     type="time"
                     value={slot.start_time}
                     onChange={(event) =>
@@ -216,9 +231,10 @@ function EditAvailabilityForm({
                     }
                   />
 
-                  <span> - </span>
+                  <span className="time-separator">-</span>
 
                   <input
+                    className="time-input"
                     type="time"
                     value={slot.end_time}
                     onChange={(event) =>
@@ -232,6 +248,7 @@ function EditAvailabilityForm({
 
                   {slots.length > 1 && (
                     <button
+                      className="remove-button"
                       type="button"
                       onClick={() =>
                         removeAvailability(index)
@@ -244,6 +261,7 @@ function EditAvailabilityForm({
               ))}
 
               <button
+                className="secondary-button"
                 type="button"
                 onClick={() =>
                   addAvailability(eventDate.id)
@@ -257,8 +275,9 @@ function EditAvailabilityForm({
 
         {error && <p>{error}</p>}
 
-        <div>
+        <div className="edit-form-actions">
           <button
+            className="primary-button"
             type="submit"
             disabled={submitting}
           >
@@ -266,6 +285,7 @@ function EditAvailabilityForm({
           </button>
 
           <button
+            className="secondary-button"
             type="button"
             onClick={onCancel}
             disabled={submitting}

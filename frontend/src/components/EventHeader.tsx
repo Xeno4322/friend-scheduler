@@ -17,6 +17,7 @@ function EventHeader({
       <div className="event-header-content">
         <div>
           <p className="eyebrow">Friend Scheduler</p>
+
           <h1>{event.name}</h1>
 
           <div className="event-meta">
@@ -36,18 +37,33 @@ function EventHeader({
           </div>
         </div>
 
-        <div className="share-container">
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={onShare}
-          >
-            🔗 Share Event
-          </button>
+        <div className="event-header-actions">
+          <div className="event-code">
+            <span>Event code</span>
 
-          {shareMessage && (
-            <span className="share-message">{shareMessage}</span>
-          )}
+            <code>{event.public_id}</code>
+
+            <p>
+              Share this code with your friends so they
+              can join this event.
+            </p>
+          </div>
+
+          <div className="share-container">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={onShare}
+            >
+              🔗 Share Event
+            </button>
+
+            {shareMessage && (
+              <span className="share-message">
+                {shareMessage}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </header>

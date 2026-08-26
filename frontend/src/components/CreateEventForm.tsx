@@ -203,7 +203,6 @@ function CreateEventForm() {
 
   return (
     <section>
-      <h2>Create Event</h2>
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -249,6 +248,7 @@ function CreateEventForm() {
             {dates.length > 1 && (
               <button
                 type="button"
+                className="secondary-button"
                 onClick={() => removeDate(dateIndex)}
               >
                 Remove Date
@@ -259,8 +259,9 @@ function CreateEventForm() {
 
             {eventDate.availability.map(
               (slot, slotIndex) => (
-                <div key={slotIndex}>
+                <div className="time-slot-row" key={slotIndex}>
                   <input
+                    className="time-input"
                     type="time"
                     value={slot.start_time}
                     onChange={(event) =>
@@ -273,9 +274,10 @@ function CreateEventForm() {
                     }
                   />
 
-                  <span> - </span>
+                  <span className="time-separator">-</span>
 
                   <input
+                    className="time-input"
                     type="time"
                     value={slot.end_time}
                     onChange={(event) =>
@@ -291,6 +293,7 @@ function CreateEventForm() {
                   {eventDate.availability.length > 1 && (
                     <button
                       type="button"
+                      className="secondary-button"
                       onClick={() =>
                         removeAvailability(
                           dateIndex,
@@ -307,6 +310,7 @@ function CreateEventForm() {
 
             <button
               type="button"
+              className="secondary-button"
               onClick={() => addAvailability(dateIndex)}
             >
               + Add another time
@@ -314,13 +318,21 @@ function CreateEventForm() {
           </div>
         ))}
 
-        <button type="button" onClick={addDate}>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={addDate}
+        >
           + Add another date
         </button>
 
         {error && <p>{error}</p>}
 
-        <button type="submit" disabled={submitting}>
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={submitting}
+        >
           {submitting ? 'Creating...' : 'Create Event'}
         </button>
       </form>
