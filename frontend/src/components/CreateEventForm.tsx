@@ -6,6 +6,8 @@ import {
   type CreateEventDate,
 } from '../api/schedulerApi';
 
+import NoticeModal from './NoticeModal';
+
 function createEmptyAvailability(): CreateEventDate['availability'][number] {
   return {
     start_time: '',
@@ -29,6 +31,9 @@ function CreateEventForm() {
   const [dates, setDates] = useState<CreateEventDate[]>([
     createEmptyEventDate(),
   ]);
+
+  const [showNotice, setShowNotice] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -161,7 +166,6 @@ function CreateEventForm() {
     event: SubmitEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
-    setError(null);
 
     const validationError = validateForm();
 
@@ -169,6 +173,13 @@ function CreateEventForm() {
       setError(validationError);
       return;
     }
+
+    setAgreed(false);
+    setShowNotice(true);
+  }
+
+  async function handleAgree() {
+    setShowNotice(false);
 
     try {
       setSubmitting(true);
@@ -336,6 +347,32 @@ function CreateEventForm() {
           {submitting ? 'Creating...' : 'Create Event'}
         </button>
       </form>
+
+      {showNotice && (
+        <NoticeModal
+          title="Heads up!"
+          agreed={agreed}
+          onAgreementChange={setAgreed}
+          onCancel={() => setShowNotice(false)}
+          onAgree={handleAgree}
+        >
+          <p>
+            Creating this event is not linked to an account. Your
+            creator access is saved to this browser and device.
+          </p>
+
+          <p>
+            If you switch browsers or devices, including using
+            incognito mode, your creator access will not be available
+            there.
+          </p>
+
+          <p>
+            You can save the event link if you want to view the event
+            information from another browser or device.
+          </p>
+        </NoticeModal>
+      )}
     </section>
   );
 }

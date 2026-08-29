@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import {
   joinEvent,
@@ -6,6 +6,8 @@ import {
 } from '../api/schedulerApi';
 import type { EventDate } from '../types/scheduler';
 import { formatEventDate } from '../utils/date';
+
+import NoticeModal from './NoticeModal';
 
 interface JoinEventFormProps {
   publicId: string;
@@ -32,6 +34,8 @@ function JoinEventForm({
   const [availability, setAvailability] = useState<
     AvailabilitySlotData[]
   >([]);
+  const [showNotice, setShowNotice] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -125,7 +129,7 @@ function JoinEventForm({
   }
 
   async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
+    event: SubmitEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
     setError(null);
@@ -136,6 +140,13 @@ function JoinEventForm({
       setError(validationError);
       return;
     }
+
+    setAgreed(false);
+    setShowNotice(true);
+  }
+  
+  async function handleAgree() {
+    setShowNotice(false);
 
     try {
       setSubmitting(true);
@@ -344,6 +355,27 @@ function JoinEventForm({
           </button>
         </form>
       </div>
+
+      {showNotice && (
+        <NoticeModal
+          title="Heads up!"
+          agreed={agreed}
+          onAgreementChange={setAgreed}
+          onCancel={() => setShowNotice(false)}
+          onAgree={handleAgree}
+          >
+            <p>
+              Your participation information is saved to this
+              browser and device.
+            </p>
+
+            <p>
+              If you switch browser or devices, including using
+              incognito mode, your saved participation information
+              will not be available there.
+            </p>
+          </NoticeModal>
+      )}
     </section>
   );
 }
